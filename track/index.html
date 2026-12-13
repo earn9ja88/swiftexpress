@@ -13,7 +13,7 @@
 :root{--navy:#071b35;--blue:#1458a6;--gold:#e5ad54;--ink:#14263d;--muted:#64748b;--paper:#f5f7fa;--line:#e4eaf1}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",Arial,sans-serif}
 header{height:78px;background:#fff;color:var(--navy);padding:0 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);box-shadow:0 5px 22px #071b3508}
-.brand{font:800 24px Manrope,Arial,sans-serif;letter-spacing:-1px}.brand span{color:var(--blue)}header a{color:var(--navy);text-decoration:none;font-size:13px;font-weight:800;border:1px solid var(--line);padding:11px 16px;border-radius:5px}
+.brand{font:800 24px Manrope,Arial,sans-serif;letter-spacing:-1px}.brand span{color:var(--blue)}header a{color:var(--navy);text-decoration:none;font-size:13px;font-weight:800;border:1px solid var(--line);padding:11px 16px;border-radius:5px}.language-select{margin-left:auto;margin-right:12px;height:38px;padding:0 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--navy);font-weight:700}.goog-te-banner-frame,.goog-te-balloon-frame{display:none!important}body{top:0!important}.goog-logo-link,.goog-te-gadget span,.skiptranslate{display:none!important}.goog-te-gadget{font-size:0!important}
 .hero{background:linear-gradient(120deg,#06172d,#123b68);color:#fff;padding:58px 20px 76px;text-align:center;border-bottom:4px solid var(--gold)}
 .hero h1{font:800 clamp(32px,5vw,48px) Manrope,Arial,sans-serif;letter-spacing:-1.8px;margin:0 0 12px}.hero p{color:#cfdae8;font-size:14px;line-height:1.7;margin:0}
 .search-box{max-width:690px;margin:28px auto 0;display:flex;gap:10px;padding:0 12px}
@@ -33,7 +33,7 @@ footer{text-align:center;color:#7b899b;padding:27px 15px;font-size:11px}
 
 <header>
   <div class="brand">Swift<span>Express</span></div>
-  <a href="../">Home</a>
+  <select class="language-select" id="languageSelect" aria-label="Choose website language"><option value="en">🌐 English</option><option value="fr">Français</option><option value="es">Español</option><option value="ar">العربية</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="zh-CN">中文</option><option value="hi">हिन्दी</option></select><a href="../">Home</a>
 </header>
 
 <section class="hero">
@@ -95,7 +95,7 @@ footer{text-align:center;color:#7b899b;padding:27px 15px;font-size:11px}
   All rights reserved.
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div id="google_translate_element" aria-hidden="true"></div>\n<script>function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:"en",includedLanguages:"en,fr,es,ar,pt,de,it,zh-CN,hi",autoDisplay:false},"google_translate_element");}document.getElementById("languageSelect").addEventListener("change",()=>{const combo=document.querySelector(".goog-te-combo");if(combo){combo.value=document.getElementById("languageSelect").value;combo.dispatchEvent(new Event("change"));}});</script>\n<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../supabase-config.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
