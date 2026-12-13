@@ -120,6 +120,7 @@ body.admin-mode .section-head{margin-bottom:24px}
 <div class="staff-panel"><h3>Register a parcel</h3><p class="staff-muted">Complete this form when a customer hands a parcel to SwiftExpress. The system generates a unique tracking number and records the payment and first shipment event.</p>
 <form id="shipmentRegisterForm">
 <div class="staff-form-grid">
+<div class="staff-field"><label for="receivedLocation">Receiving branch / location *</label><input id="receivedLocation" placeholder="e.g. Port Harcourt service desk" required></div>
 <div class="staff-form-heading">FROM (SENDER)</div>
 <div class="staff-field full"><label for="senderName">Full name *</label><input id="senderName" required placeholder="Sender's full name"></div>
 <div class="staff-field"><label for="senderCountry">Country *</label><input id="senderCountry" value="Nigeria" required placeholder="Sender's country"></div>
@@ -143,7 +144,7 @@ body.admin-mode .section-head{margin-bottom:24px}
 <div class="staff-field"><label for="paymentStatus">Payment confirmation *</label><select id="paymentStatus"><option value="paid">Paid and verified</option><option value="pending">Payment pending</option></select></div>
 <div class="staff-field"><label for="paymentReference">Payment reference</label><input id="paymentReference" placeholder="Bank / POS reference (if available)"></div>
 <div class="staff-field"><label for="estimatedDelivery">Estimated delivery date</label><input id="estimatedDelivery" type="date" required></div>
-<div class="staff-field"><label for="receivedLocation">Receiving branch / location *</label><input id="receivedLocation" placeholder="e.g. Port Harcourt service desk" required></div>
+
 <div class="staff-field full"><label for="parcelDescription">Parcel description / contents *</label><input id="parcelDescription" required placeholder="Brief description of the parcel contents"></div>
 <div class="staff-field full"><label for="parcelInstructions">Special handling instructions</label><textarea id="parcelInstructions" placeholder="Fragile, keep upright, delivery instructions, etc."></textarea></div>
 </div>
