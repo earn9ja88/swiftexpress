@@ -96,7 +96,7 @@ footer{background:#041326;color:#fff;padding:55px 0 22px}.footer-grid{display:gr
 <div class="footer-brand"><a class="brand" href="#home"><span class="brand-mark">S</span><span><span class="brand-name">Swift<span>Express</span></span><span class="brand-tag">Delivering beyond borders</span></span></a><p>Global logistics and shipping enquiries. Service availability, routes and delivery timelines are subject to confirmation.</p></div>
 <div><h3>Explore</h3><p><a href="#services">Our services</a><br><a href="#tracking">Track shipment</a><br><a href="#about">About SwiftExpress</a><br><a href="#process">How it works</a><br><a href="#testimonials">Customer reviews</a></p></div>
 <div><h3>Customer information</h3><p><a href="#contact">Shipping enquiries</a><br><a href="#contact">Service availability</a><br><a href="#contact">Tracking assistance</a></p></div>
-</div><div class="footer-bottom"><span>© <span id="year"></span> SwiftExpress Global Logistics. All rights reserved.</span><span>Delivering beyond borders.</span></div></div></footer>
+</div><div class="footer-bottom"><span>© 2010 SwiftExpress Global Logistics. All rights reserved.</span><span>Delivering beyond borders.</span></div></div></footer>
 <script>
 function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'en,fr,es,ar,pt,de,it,zh-CN,hi',autoDisplay:false},'google_translate_element');}
 const languageSelect=document.getElementById('languageSelect');
@@ -105,7 +105,7 @@ const menuBtn=document.getElementById('menuBtn');
 const nav=document.getElementById('mainNav');
 menuBtn.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(open));menuBtn.textContent=open?'×':'☰';});
 nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');menuBtn.textContent='☰';}));
-document.getElementById('year').textContent=new Date().getFullYear();
+
 
 const trackButton=document.getElementById('trackBtn');
 const trackInput=document.getElementById('trackingNumber');
