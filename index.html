@@ -164,8 +164,21 @@ const SUPPORT_KEY='sb_publishable_8YW9By8AaOoasQ7iYrOdpA_oMzdpMmH';
 let customerSupportDb=null, customerConversationId=null, customerSupportChannel=null;
 async function getCustomerSupportDb(){if(!window.supabase){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});}if(!customerSupportDb)customerSupportDb=window.supabase.createClient(SUPPORT_URL,SUPPORT_KEY);return customerSupportDb;}
 const supportPanel=document.getElementById('supportPanel');
-document.getElementById('supportLaunch').addEventListener('click',()=>supportPanel.classList.add('open'));
-document.getElementById('supportClose').addEventListener('click',()=>supportPanel.classList.remove('open'));
+const supportLaunch=document.getElementById('supportLaunch');
+function openCustomerSupport(){supportPanel.classList.add('open');supportLaunch.setAttribute('aria-expanded','true');}
+function closeCustomerSupport(){supportPanel.classList.remove('open');supportLaunch.setAttribute('aria-expanded','false');}
+supportLaunch.setAttribute('aria-expanded','false');
+supportLaunch.addEventListener('click',openCustomerSupport);
+document.getElementById('supportClose').addEventListener('click',closeCustomerSupport);
+// Show a welcome invitation once per browser tab, without requiring staff to be online.
+window.addEventListener('load',()=>{
+ let alreadyShown=false;
+ try{alreadyShown=sessionStorage.getItem('swiftexpress_support_welcome_shown')==='1';}catch(_){}
+ if(!alreadyShown){
+  try{sessionStorage.setItem('swiftexpress_support_welcome_shown','1');}catch(_){}
+  window.setTimeout(()=>{if(!supportPanel.classList.contains('open'))openCustomerSupport();},9000);
+ }
+});
 function customerSupportStatus(id,msg){document.getElementById(id).textContent=msg;}
 function appendSupportBubble(container,msg){const b=document.createElement('div');b.className='support-bubble '+(msg.sender_type==='customer'?'customer':'admin');b.textContent=msg.body;const small=document.createElement('small');small.textContent=(msg.sender_type==='customer'?'You':'SwiftExpress Support')+' · '+new Date(msg.created_at).toLocaleString();b.appendChild(small);container.appendChild(b);}
 async function loadCustomerSupportMessages(){if(!customerConversationId)return;const db=await getCustomerSupportDb();const {data,error}=await db.from('support_messages').select('id,sender_type,body,created_at').eq('conversation_id',customerConversationId).order('created_at',{ascending:true});if(error)throw error;const box=document.getElementById('supportChat');box.replaceChildren();(data||[]).forEach(m=>appendSupportBubble(box,m));box.scrollTop=box.scrollHeight;}
