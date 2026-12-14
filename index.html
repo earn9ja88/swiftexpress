@@ -120,6 +120,23 @@ html,body{max-width:100%;overflow-x:hidden}
 .leader-country{display:block;color:var(--muted);font-size:11px;margin-bottom:13px}
 .leader-role{display:block;color:var(--blue);font-size:11px;font-weight:800}
 @media(max-width:700px){.leader-card h3{font-size:14px}.leader-flag{font-size:20px}}
+
+/* Motion polish: reveal imagery and cards as they enter the viewport */
+@media (prefers-reduced-motion:no-preference){
+.hero{background-size:108% auto;animation:heroImageDrift 22s ease-in-out infinite alternate}
+@keyframes heroImageDrift{from{background-size:108% auto;background-position:48% 52%}to{background-size:116% auto;background-position:55% 48%}}
+.reveal-on-scroll{opacity:0;transform:translateY(28px) scale(.985);transition:opacity .75s ease,transform .85s cubic-bezier(.2,.7,.2,1);will-change:opacity,transform}
+.reveal-on-scroll.is-visible{opacity:1;transform:translateY(0) scale(1)}
+.reveal-image{clip-path:inset(7% 5% 7% 5% round 10px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1),clip-path .9s ease}
+.reveal-image.is-visible{clip-path:inset(0 round 8px)}
+.visual-tile.reveal-on-scroll,.service-card.reveal-on-scroll,.testimonial-card.reveal-on-scroll,.process-step.reveal-on-scroll,.network-card.reveal-on-scroll{transition-delay:var(--reveal-delay,0ms)}
+.visual-tile img,.service-image img,.about-photo img{transition:transform 1s cubic-bezier(.2,.7,.2,1),filter .7s ease}
+.visual-tile:hover img,.service-card:hover .service-image img,.about-photo:hover img{transform:scale(1.065);filter:saturate(1.08)}
+.staff-shell,.staff-panel,.staff-login{animation:softPop .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes softPop{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+}
+@media(prefers-reduced-motion:reduce){.reveal-on-scroll{opacity:1!important;transform:none!important;clip-path:none!important}}
+
 </style>
 </head>
 <body>
@@ -333,4 +350,21 @@ document.getElementById('supportCompose').addEventListener('submit',async e=>{e.
 
 </script>
 <script async src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+<script>
+/* Scroll-triggered entrance animations for photos and content cards */
+(()=>{
+ const selectors=['.visual-tile','.service-card','.about-photo','.testimonial-card','.process-step','.network-card','.trust-item'];
+ const targets=[...document.querySelectorAll(selectors.join(','))];
+ targets.forEach((el,i)=>{el.classList.add('reveal-on-scroll');el.style.setProperty('--reveal-delay',((i%4)*90)+'ms');});
+ const photos=[...document.querySelectorAll('.visual-tile img,.service-image img,.about-photo img')];
+ photos.forEach(img=>img.classList.add('reveal-image'));
+ if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   targets.forEach(el=>el.classList.add('is-visible'));photos.forEach(el=>el.classList.add('is-visible'));return;
+ }
+ const observer=new IntersectionObserver((entries,obs)=>entries.forEach(entry=>{
+   if(entry.isIntersecting){entry.target.classList.add('is-visible');obs.unobserve(entry.target);}
+ }),{threshold:.14,rootMargin:'0px 0px -35px 0px'});
+ [...targets,...photos].forEach(el=>observer.observe(el));
+})();
+</script>
 </body></html>
