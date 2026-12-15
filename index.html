@@ -246,14 +246,14 @@ html,body{max-width:100%;overflow-x:hidden}
 <div><h3>Customer information</h3><p><a href="#contact">Shipping enquiries</a><br><a href="#contact">Service availability</a><br><a href="#contact">Tracking assistance</a></p></div>
 </div>
 <div class="footer-payment-methods" aria-label="Payment method symbols">
-  <img src="https://cdn.simpleicons.org/apple/FFFFFF" alt="Apple" title="Apple" loading="lazy">
-  <img src="https://cdn.simpleicons.org/bitcoin/F7931A" alt="Cryptocurrency" title="Cryptocurrency" loading="lazy">
-  <img src="https://cdn.simpleicons.org/paypal/FFFFFF" alt="PayPal" title="PayPal" loading="lazy">
-  <img src="https://cdn.simpleicons.org/cashapp/00D632" alt="Cash App" title="Cash App" loading="lazy">
-  <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/landmark.svg" alt="Bank wire transfer" title="Bank wire transfer" loading="lazy">
-  <img src="https://cdn.simpleicons.org/visa/FFFFFF" alt="Visa" title="Visa" loading="lazy">
-  <img src="https://cdn.simpleicons.org/mastercard/FFFFFF" alt="Mastercard" title="Mastercard" loading="lazy">
-  <img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/globe-2.svg" alt="International payment options" title="International payment options" loading="lazy">
+  <span class="payment-logo"><img src="https://cdn.simpleicons.org/apple/000000" alt="Apple" title="Apple" loading="lazy"></span>
+  <span class="payment-logo"><img src="https://cdn.simpleicons.org/bitcoin/F7931A" alt="Cryptocurrency" title="Cryptocurrency" loading="lazy"></span>
+  <span class="payment-logo"><img src="https://cdn.simpleicons.org/paypal/003087" alt="PayPal" title="PayPal" loading="lazy"></span>
+  <span class="payment-logo"><img src="https://cdn.simpleicons.org/cashapp/00D632" alt="Cash App" title="Cash App" loading="lazy"></span>
+  <span class="payment-logo payment-generic"><img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/landmark.svg" alt="Bank wire transfer" title="Bank wire transfer" loading="lazy"></span>
+  <span class="payment-logo"><img src="https://cdn.simpleicons.org/visa/1A1F71" alt="Visa" title="Visa" loading="lazy"></span>
+  <span class="payment-logo"><img src="https://cdn.simpleicons.org/mastercard/EB001B" alt="Mastercard" title="Mastercard" loading="lazy"></span>
+  <span class="payment-logo payment-generic"><img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/globe-2.svg" alt="International payment options" title="International payment options" loading="lazy"></span>
 </div>
 <div class="footer-bottom"><span>© 2010 SwiftExpress Global Logistics. All rights reserved.</span><span>Delivering beyond borders.</span></div></div></footer>
 <button class="support-launch" id="supportLaunch" type="button" aria-label="Open support chat — online"><span class="support-online-dot"></span>💬 Support <span class="support-online-label">Online</span></button>
@@ -440,10 +440,11 @@ nav a:not(.btn):hover:after{right:0}
 
 <style>
 /* Payment symbols in the footer */
-.footer-payment-methods{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(20px,4vw,42px);padding:28px 10px 8px;margin-top:28px;border-top:1px solid #ffffff1c}
-.footer-payment-methods img{display:block;width:auto;height:25px;max-width:76px;object-fit:contain;opacity:.88;transition:opacity .2s ease,transform .2s ease}
-.footer-payment-methods img:hover{opacity:1;transform:translateY(-3px)}
-.footer-payment-methods img[alt="Bank wire transfer"],.footer-payment-methods img[alt="International payment options"]{height:27px;filter:brightness(0) invert(1)}
-@media(max-width:700px){.footer-payment-methods{gap:22px;padding:23px 6px 6px;margin-top:22px}.footer-payment-methods img{height:22px;max-width:66px}}
+.footer-payment-methods{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(12px,2.6vw,24px);padding:26px 10px 8px;margin-top:28px;border-top:1px solid #ffffff1c}
+.footer-payment-methods .payment-logo{width:76px;height:48px;display:flex;align-items:center;justify-content:center;padding:9px 12px;background:#fff;border:1px solid #e7edf4;border-radius:7px;box-shadow:0 3px 10px #00000016;transition:transform .2s ease,box-shadow .2s ease}
+.footer-payment-methods .payment-logo:hover{transform:translateY(-3px);box-shadow:0 7px 16px #00000025}
+.footer-payment-methods img{display:block;width:auto;height:25px;max-width:58px;object-fit:contain}
+.footer-payment-methods .payment-generic img{height:26px;filter:none}
+@media(max-width:700px){.footer-payment-methods{gap:10px;padding:22px 4px 6px;margin-top:22px}.footer-payment-methods .payment-logo{width:67px;height:43px;padding:8px}.footer-payment-methods img{height:22px;max-width:52px}}
 </style>
 </body></html>
