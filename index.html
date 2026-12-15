@@ -246,14 +246,14 @@ html,body{max-width:100%;overflow-x:hidden}
 <div><h3>Customer information</h3><p><a href="#contact">Shipping enquiries</a><br><a href="#contact">Service availability</a><br><a href="#contact">Tracking assistance</a></p></div>
 </div>
 <div class="footer-payment-methods" aria-label="Payment method symbols">
-  <span class="payment-logo"><img src="https://cdn.simpleicons.org/apple/000000" alt="Apple" title="Apple" loading="lazy"></span>
-  <span class="payment-logo"><img src="https://cdn.simpleicons.org/bitcoin/F7931A" alt="Cryptocurrency" title="Cryptocurrency" loading="lazy"></span>
-  <span class="payment-logo"><img src="https://cdn.simpleicons.org/paypal/003087" alt="PayPal" title="PayPal" loading="lazy"></span>
-  <span class="payment-logo"><img src="https://cdn.simpleicons.org/cashapp/00D632" alt="Cash App" title="Cash App" loading="lazy"></span>
-  <span class="payment-logo payment-generic"><img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/landmark.svg" alt="Bank wire transfer" title="Bank wire transfer" loading="lazy"></span>
-  <span class="payment-logo"><img src="https://cdn.simpleicons.org/visa/1A1F71" alt="Visa" title="Visa" loading="lazy"></span>
-  <span class="payment-logo"><img src="https://cdn.simpleicons.org/mastercard/EB001B" alt="Mastercard" title="Mastercard" loading="lazy"></span>
-  <span class="payment-logo payment-generic"><img src="https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/globe-2.svg" alt="International payment options" title="International payment options" loading="lazy"></span>
+  <span class="payment-logo"><img src="https://cdn.simpleicons.org/apple/111111" alt="Apple" loading="lazy"><small>Apple</small></span>
+  <span class="payment-logo"><span class="payment-coin" aria-hidden="true">₿</span><small>Cryptocurrency</small></span>
+  <span class="payment-logo"><img src="https://cdn.simpleicons.org/paypal/003087" alt="PayPal" loading="lazy"><small>PayPal</small></span>
+  <span class="payment-logo"><img src="https://cdn.simpleicons.org/cashapp/00C853" alt="Cash App" loading="lazy"><small>Cash App</small></span>
+  <span class="payment-logo"><span class="payment-bank" aria-hidden="true">▥</span><small>Bank wire</small></span>
+  <span class="payment-logo"><img src="https://cdn.simpleicons.org/visa/1434CB" alt="Visa" loading="lazy"><small>Visa</small></span>
+  <span class="payment-logo"><svg class="mastercard-mark" viewBox="0 0 64 42" role="img" aria-label="Mastercard"><circle cx="25" cy="21" r="18" fill="#EB001B"/><circle cx="39" cy="21" r="18" fill="#F79E1B"/><path d="M32 7.4a18 18 0 0 1 0 27.2 18 18 0 0 1 0-27.2Z" fill="#FF5F00"/></svg><small>Mastercard</small></span>
+  <span class="payment-logo"><span class="payment-globe" aria-hidden="true">◎</span><small>Global options</small></span>
 </div>
 <div class="footer-bottom"><span>© 2010 SwiftExpress Global Logistics. All rights reserved.</span><span>Delivering beyond borders.</span></div></div></footer>
 <button class="support-launch" id="supportLaunch" type="button" aria-label="Open support chat — online"><span class="support-online-dot"></span>💬 Support <span class="support-online-label">Online</span></button>
@@ -439,12 +439,17 @@ nav a:not(.btn):hover:after{right:0}
 </style>
 
 <style>
-/* Payment symbols in the footer */
-.footer-payment-methods{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(18px,3vw,34px);padding:30px 8px 10px;margin-top:30px;border-top:1px solid #ffffff24}
-.footer-payment-methods .payment-logo{width:112px;height:72px;display:flex;align-items:center;justify-content:center;padding:12px 14px;background:#fff;border:1px solid #e7edf4;border-radius:9px;box-shadow:0 4px 14px #00000020;transition:transform .2s ease,box-shadow .2s ease}
-.footer-payment-methods .payment-logo:hover{transform:translateY(-4px);box-shadow:0 9px 20px #00000030}
-.footer-payment-methods img{display:block;width:auto;height:46px;max-width:88px;object-fit:contain}
-.footer-payment-methods .payment-generic img{height:42px;filter:none}
-@media(max-width:700px){.footer-payment-methods{gap:12px;padding:24px 2px 8px;margin-top:24px}.footer-payment-methods .payment-logo{width:calc(25% - 10px);min-width:68px;max-width:104px;height:66px;padding:8px}.footer-payment-methods img{height:40px;max-width:78px}.footer-payment-methods .payment-generic img{height:36px}}
+/* Consistent, brand-colour payment marks with clear labels */
+.footer-payment-methods{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px;padding:30px 0 10px;margin-top:30px;border-top:1px solid #ffffff24}
+.footer-payment-methods .payment-logo{min-width:0;min-height:94px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:12px 8px;background:#fff;border:1px solid #e7edf4;border-radius:10px;box-shadow:0 4px 14px #00000020;transition:transform .2s ease,box-shadow .2s ease}
+.footer-payment-methods .payment-logo:hover{transform:translateY(-3px);box-shadow:0 9px 20px #00000030}
+.footer-payment-methods img{display:block;width:auto;height:36px;max-width:78px;object-fit:contain}
+.footer-payment-methods small{font:700 10px "DM Sans",Arial,sans-serif;color:#34445a;line-height:1.2;text-align:center;white-space:nowrap}
+.payment-coin{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;background:#f7931a;color:#fff;font:800 27px Arial,sans-serif}
+.payment-bank,.payment-globe{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#edf3fa;color:#1458a6;font:700 29px Arial,sans-serif}
+.payment-globe{font-size:34px}
+.mastercard-mark{display:block;width:58px;height:38px}
+@media(max-width:900px){.footer-payment-methods{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
+@media(max-width:700px){.footer-payment-methods{gap:10px;padding:24px 0 8px;margin-top:24px}.footer-payment-methods .payment-logo{min-height:82px;padding:9px 4px;gap:7px}.footer-payment-methods img{height:31px;max-width:68px}.footer-payment-methods small{font-size:9px}.payment-coin,.payment-bank,.payment-globe{width:32px;height:32px;font-size:24px}.mastercard-mark{width:49px;height:32px}}
 </style>
 </body></html>
