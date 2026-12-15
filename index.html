@@ -245,15 +245,16 @@ html,body{max-width:100%;overflow-x:hidden}
 <div><h3>Explore</h3><p><a href="#services">Our services</a><br><a href="#tracking">Track shipment</a><br><a href="#about">About SwiftExpress</a><br><a href="#process">How it works</a><br><a href="#testimonials">Customer reviews</a><br><a href="#operations">Our operations</a><br><a href="#business-professionals">Business professionals</a><br></p></div>
 <div><h3>Customer information</h3><p><a href="#contact">Shipping enquiries</a><br><a href="#contact">Service availability</a><br><a href="#contact">Tracking assistance</a></p></div>
 </div>
-<div class="footer-payment-methods" aria-label="Payment method symbols">
-  <span class="payment-logo"><img src="https://cdn.simpleicons.org/apple/111111" alt="Apple" loading="lazy"><small>Apple</small></span>
-  <span class="payment-logo"><span class="payment-coin" aria-hidden="true">₿</span><small>Cryptocurrency</small></span>
-  <span class="payment-logo"><img src="https://cdn.simpleicons.org/paypal/003087" alt="PayPal" loading="lazy"><small>PayPal</small></span>
-  <span class="payment-logo"><img src="https://cdn.simpleicons.org/cashapp/00C853" alt="Cash App" loading="lazy"><small>Cash App</small></span>
-  <span class="payment-logo"><span class="payment-bank" aria-hidden="true">▥</span><small>Bank wire</small></span>
-  <span class="payment-logo"><img src="https://cdn.simpleicons.org/visa/1434CB" alt="Visa" loading="lazy"><small>Visa</small></span>
-  <span class="payment-logo"><svg class="mastercard-mark" viewBox="0 0 64 42" role="img" aria-label="Mastercard"><circle cx="25" cy="21" r="18" fill="#EB001B"/><circle cx="39" cy="21" r="18" fill="#F79E1B"/><path d="M32 7.4a18 18 0 0 1 0 27.2 18 18 0 0 1 0-27.2Z" fill="#FF5F00"/></svg><small>Mastercard</small></span>
-  <span class="payment-logo"><span class="payment-globe" aria-hidden="true">◎</span><small>Global options</small></span>
+<div class="payment-intro"><h3>SECURE &amp; FLEXIBLE PAYMENT OPTIONS</h3><p>Convenient payment options for your shipping and logistics needs.</p><small>Select a payment method to speak with Customer Care about availability and next steps.</small></div>
+<div class="footer-payment-methods" aria-label="Choose a payment method to contact customer care">
+<button type="button" class="payment-logo payment-choice" data-payment="Apple"><img src="https://cdn.simpleicons.org/apple/111111" alt="" loading="lazy"><small>Apple</small></button>
+<button type="button" class="payment-logo payment-choice" data-payment="Cryptocurrency"><span class="payment-coin" aria-hidden="true">₿</span><small>Cryptocurrency</small></button>
+<button type="button" class="payment-logo payment-choice" data-payment="PayPal"><img src="https://cdn.simpleicons.org/paypal/003087" alt="" loading="lazy"><small>PayPal</small></button>
+<button type="button" class="payment-logo payment-choice" data-payment="Cash App"><img src="https://cdn.simpleicons.org/cashapp/00C853" alt="" loading="lazy"><small>Cash App</small></button>
+<button type="button" class="payment-logo payment-choice" data-payment="Bank wire transfer"><span class="payment-bank" aria-hidden="true">▥</span><small>Bank wire</small></button>
+<button type="button" class="payment-logo payment-choice" data-payment="Visa"><img src="https://cdn.simpleicons.org/visa/1434CB" alt="" loading="lazy"><small>Visa</small></button>
+<button type="button" class="payment-logo payment-choice" data-payment="Mastercard"><svg class="mastercard-mark" viewBox="0 0 64 42" aria-hidden="true"><circle cx="25" cy="21" r="18" fill="#EB001B"/><circle cx="39" cy="21" r="18" fill="#F79E1B"/><path d="M32 7.4a18 18 0 0 1 0 27.2 18 18 0 0 1 0-27.2Z" fill="#FF5F00"/></svg><small>Mastercard</small></button>
+<button type="button" class="payment-logo payment-choice" data-payment="Other international payment options"><span class="payment-globe" aria-hidden="true">◎</span><small>Global options</small></button>
 </div>
 <div class="footer-bottom"><span>© 2010 SwiftExpress Global Logistics. All rights reserved.</span><span>Delivering beyond borders.</span></div></div></footer>
 <button class="support-launch" id="supportLaunch" type="button" aria-label="Open support chat — online"><span class="support-online-dot"></span>💬 Support <span class="support-online-label">Online</span></button>
@@ -338,6 +339,7 @@ async function getCustomerSupportDb(){if(!window.supabase){await new Promise((re
 const supportPanel=document.getElementById('supportPanel');
 const supportLaunch=document.getElementById('supportLaunch');
 function openCustomerSupport(){supportPanel.classList.add('open');supportLaunch.setAttribute('aria-expanded','true');}
+document.querySelectorAll('.payment-choice').forEach(choice=>choice.addEventListener('click',()=>{const method=choice.dataset.payment;const message='Hello SwiftExpress Customer Care, I would like to make a shipping payment using '+method+'. Please guide me through the available payment process and next steps.';openCustomerSupport();if(customerConversationId){const reply=document.getElementById('supportReplyText');reply.value=message;reply.focus();}else{const first=document.getElementById('supportFirstMessage');first.value=message;first.focus();}supportPanel.scrollIntoView({behavior:'smooth',block:'nearest'});}));
 function closeCustomerSupport(){supportPanel.classList.remove('open');supportLaunch.setAttribute('aria-expanded','false');}
 supportLaunch.setAttribute('aria-expanded','false');
 supportLaunch.addEventListener('click',openCustomerSupport);
@@ -440,7 +442,7 @@ nav a:not(.btn):hover:after{right:0}
 
 <style>
 /* Consistent, brand-colour payment marks with clear labels */
-.footer-payment-methods{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px;padding:30px 0 10px;margin-top:30px;border-top:1px solid #ffffff24}
+.payment-intro{text-align:center;margin:30px auto 0;max-width:720px}.payment-intro h3{margin:0 0 9px;color:#fff;font:800 17px Manrope,sans-serif;letter-spacing:1px}.payment-intro p{margin:0 0 6px;color:#dce5ef;font-size:13px;line-height:1.6}.payment-intro>small{color:#9fb0c4;font-size:11px;line-height:1.6}.footer-payment-methods .payment-choice{width:100%;font:inherit;cursor:pointer;color:inherit;text-align:center}.footer-payment-methods .payment-choice:focus-visible{outline:3px solid #f28c28;outline-offset:3px}.footer-payment-methods{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px;padding:30px 0 10px;margin-top:30px;border-top:1px solid #ffffff24}
 .footer-payment-methods .payment-logo{min-width:0;min-height:94px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:12px 8px;background:#fff;border:1px solid #e7edf4;border-radius:10px;box-shadow:0 4px 14px #00000020;transition:transform .2s ease,box-shadow .2s ease}
 .footer-payment-methods .payment-logo:hover{transform:translateY(-3px);box-shadow:0 9px 20px #00000030}
 .footer-payment-methods img{display:block;width:auto;height:36px;max-width:78px;object-fit:contain}
