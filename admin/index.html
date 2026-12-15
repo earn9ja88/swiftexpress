@@ -288,7 +288,7 @@ function initShipmentMap() {
     return;
   }
 
-  shipmentMap = L.map('shipmentMap').setView([9.082, 8.6753], 5);
+  shipmentMap = L.map('shipmentMap',{attributionControl:true}).setView([9.082, 8.6753], 5);window.shipmentMap?.attributionControl?.setPrefix(false);
 
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
