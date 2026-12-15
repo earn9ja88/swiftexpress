@@ -262,6 +262,20 @@ initShipmentMap();
 }
 let shipmentMap = null;
 let shipmentMarker = null;
+let shipmentRouteLayer = null;
+function renderAdminRoute(events) {
+  if (!shipmentMap) return;
+  if (shipmentRouteLayer) shipmentMap.removeLayer(shipmentRouteLayer);
+  shipmentRouteLayer = L.layerGroup().addTo(shipmentMap);
+  const valid = (events || []).filter(e => Number.isFinite(Number(e.latitude)) && Number.isFinite(Number(e.longitude)) && e.latitude !== null && e.longitude !== null);
+  const coords = [];
+  valid.forEach((e, i) => {
+    const p = [Number(e.latitude), Number(e.longitude)]; coords.push(p);
+    L.circleMarker(p, {radius:8,color:'#fff',weight:2,fillColor:i===valid.length-1?'#f58220':'#1458a6',fillOpacity:1}).bindPopup((i+1)+'. '+(e.location_name || 'Checkpoint')+'<br>'+(e.status || '')+'<br>'+new Date(e.created_at).toLocaleString()).addTo(shipmentRouteLayer);
+  });
+  if (coords.length > 1) L.polyline(coords,{color:'#f58220',weight:4,opacity:.9}).addTo(shipmentRouteLayer);
+  if (coords.length) shipmentMap.fitBounds(coords,{padding:[35,35],maxZoom:7});
+}
 
 function initShipmentMap() {
   if (typeof L === 'undefined') {
@@ -575,12 +589,11 @@ async function updateStatus(id) {
 
   const { data, error } = await db
     .from('shipment_events')
-    .select('location_name,latitude,longitude,created_at')
+    .select('location_name,latitude,longitude,created_at,status')
     .eq('shipment_id', shipmentId)
     .not('latitude', 'is', null)
     .not('longitude', 'is', null)
-    .order('created_at', { ascending: false })
-    .limit(1);
+    .order('created_at', { ascending: true });
 
   if (error) {
     message('mapMessage', 'Could not load location: ' + error.message, 'error');
@@ -588,37 +601,30 @@ async function updateStatus(id) {
   }
 
   if (!data || data.length === 0) {
-    message('mapMessage', 'No recorded location for this shipment yet.');
+    renderAdminRoute([]);
+    message('mapMessage', 'No recorded map checkpoints for this shipment yet. Select a point on the map or enter coordinates.');
     return;
   }
 
-  const location = data[0];
+  const location = data[data.length - 1];
   const lat = Number(location.latitude);
   const lng = Number(location.longitude);
-
   document.getElementById('mapLocationName').value = location.location_name || '';
   document.getElementById('mapLatitude').value = lat;
   document.getElementById('mapLongitude').value = lng;
 
   const position = [lat, lng];
-
-  if (shipmentMarker) {
-    shipmentMarker.setLatLng(position);
-  } else {
-    shipmentMarker = L.marker(position, { draggable: true }).addTo(shipmentMap);
-
-    shipmentMarker.on('dragend', function() {
-      const point = shipmentMarker.getLatLng();
-      document.getElementById('mapLatitude').value = point.lat.toFixed(6);
-      document.getElementById('mapLongitude').value = point.lng.toFixed(6);
-      message('mapMessage', 'Marker moved. Save to record the new location.');
-    });
-  }
-
-  shipmentMap.setView(position, 12);
-  shipmentMarker.bindPopup(location.location_name || 'Recorded shipment location').openPopup();
-
-message('mapMessage', 'Latest recorded shipment location loaded.');
+  if (shipmentMarker) shipmentMap.removeLayer(shipmentMarker);
+  shipmentMarker = L.marker(position, { draggable: true }).addTo(shipmentMap);
+  shipmentMarker.on('dragend', function() {
+    const point = shipmentMarker.getLatLng();
+    document.getElementById('mapLatitude').value = point.lat.toFixed(6);
+    document.getElementById('mapLongitude').value = point.lng.toFixed(6);
+    message('mapMessage', 'Marker moved. Save to record the new location.');
+  });
+  renderAdminRoute(data);
+  shipmentMarker.bindPopup(location.location_name || 'Latest recorded checkpoint').openPopup();
+  message('mapMessage', data.length + ' manually recorded checkpoint(s) loaded.');
 });
 
 document.getElementById('saveMapLocationBtn').addEventListener('click', async function() {
@@ -666,8 +672,24 @@ document.getElementById('saveMapLocationBtn').addEventListener('click', async fu
     if (error) throw error;
 
     message('mapMessage', 'Shipment location saved successfully.', 'success');
-    if (shipmentMarker) {
-      shipmentMarker.bindPopup(locationName).openPopup();
+    const { data: routeEvents, error: routeError } = await db
+      .from('shipment_events')
+      .select('location_name,latitude,longitude,created_at,status')
+      .eq('shipment_id', shipmentId)
+      .not('latitude', 'is', null)
+      .not('longitude', 'is', null)
+      .order('created_at', { ascending: true });
+    if (!routeError) {
+      renderAdminRoute(routeEvents || []);
+      if (shipmentMarker) shipmentMap.removeLayer(shipmentMarker);
+      shipmentMarker = L.marker([latitude, longitude], {draggable:true}).addTo(shipmentMap);
+      shipmentMarker.on('dragend', function() {
+        const p = shipmentMarker.getLatLng();
+        document.getElementById('mapLatitude').value = p.lat.toFixed(6);
+        document.getElementById('mapLongitude').value = p.lng.toFixed(6);
+        message('mapMessage', 'Marker moved. Save to record the new location.');
+      });
+      shipmentMarker.bindPopup(locationName + ' — latest manually recorded checkpoint').openPopup();
     }
   } catch (error) {
     message('mapMessage', 'Could not save location: ' + error.message, 'error');
