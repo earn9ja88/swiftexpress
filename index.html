@@ -307,6 +307,7 @@ function renderCustomerShipmentMap(events){
   if(typeof L==='undefined'){note.textContent='The map could not load. Please refresh and try again.';return;}
   if(customerTrackingMap){customerTrackingMap.remove();customerTrackingMap=null;}
   customerTrackingMap=L.map(mapElement).setView([Number(points[0].latitude),Number(points[0].longitude)],5);
+  customerTrackingMap.attributionControl.setPrefix(false);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(customerTrackingMap);
   const coords=[];
   points.forEach((point,index)=>{
