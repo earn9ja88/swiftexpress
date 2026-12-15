@@ -74,8 +74,8 @@ footer{text-align:center;color:#7b899b;padding:27px 15px;font-size:11px}
     <div class="panel">
       <h2>Shipment Journey Map</h2>
       <p class="muted">
-        Showing recorded shipment checkpoints.
-        Lines connect recorded locations in chronological order.
+        Showing locations manually recorded by SwiftExpress administrators. This is not live GPS tracking.
+        Lines connect saved checkpoints in chronological order.
       </p>
       <div id="map"></div>
       <p id="mapMessage" class="muted"></p>
@@ -197,7 +197,7 @@ footer{text-align:center;color:#7b899b;padding:27px 15px;font-size:11px}
     }
 
     document.getElementById('mapMessage').textContent =
-      points.length + ' recorded checkpoint(s) shown on the map.';
+      points.length + ' manually recorded checkpoint(s) shown on the map.';
 
     map = L.map('map');
 
