@@ -308,7 +308,7 @@ function renderCustomerShipmentMap(events){
   if(customerTrackingMap){customerTrackingMap.remove();customerTrackingMap=null;}
   customerTrackingMap=L.map(mapElement).setView([Number(points[0].latitude),Number(points[0].longitude)],5);
   customerTrackingMap.attributionControl.setPrefix(false);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'&copy; OpenStreetMap contributors &copy; CARTO'}).addTo(customerTrackingMap);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}).addTo(customerTrackingMap);
   const coords=[];
   points.forEach((point,index)=>{
    const position=[Number(point.latitude),Number(point.longitude)];coords.push(position);
