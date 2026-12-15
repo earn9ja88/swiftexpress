@@ -139,9 +139,8 @@ html,body{max-width:100%;overflow-x:hidden}
 
 /* Leadership portrait cards */
 .leadership-note{display:block;margin-top:12px;color:#78879a;font-size:11px;line-height:1.6}.leadership-portrait-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;max-width:1080px;margin:0 auto}.leadership-portrait-card{overflow:hidden;background:#fff;border:1px solid #e3e8ef;border-radius:12px;box-shadow:0 10px 28px rgba(7,27,53,.08);transition:transform .25s,box-shadow .25s}.leadership-portrait-card:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(7,27,53,.13)}.leadership-portrait{display:block;width:100%;height:250px;object-fit:cover;object-position:center 30%;background:#e8edf3}.leadership-copy{padding:24px 22px 26px;text-align:left}.leadership-copy>span{display:block;font-size:10px;letter-spacing:1.5px;font-weight:800;color:var(--gold);margin-bottom:13px}.leadership-copy h3{margin:0 0 7px;color:var(--navy);font-size:21px;line-height:1.25;font-weight:750;letter-spacing:-.3px}.leadership-copy p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}.leadership-copy p strong{display:block;color:#52647b;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:7px}.leadership-copy>small{display:none}@media(max-width:900px){.leadership-portrait-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.leadership-portrait-grid{grid-template-columns:1fr;max-width:390px;margin:auto;gap:20px}.leadership-portrait{height:300px}}
-#customerShipmentMap{height:380px;width:100%;margin-top:18px;border:1px solid #dbe4ee;border-radius:14px;overflow:hidden;background:#eef3f8;box-shadow:0 14px 34px rgba(7,27,53,.10)}.customer-map-note{font-size:12px;color:var(--muted);line-height:1.6;margin:9px 0 0}.leaflet-container{font:12px 'DM Sans',Arial,sans-serif}.leaflet-popup-content-wrapper{border-radius:10px;box-shadow:0 8px 24px rgba(7,27,53,.16)}.leaflet-popup-content{line-height:1.55}.leaflet-control-zoom a{color:#102b4a!important;border-color:#dbe4ee!important}
+.leaflet-popup-content{line-height:1.55}.leaflet-control-zoom a{color:#102b4a!important;border-color:#dbe4ee!important}
 </style>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
 <header class="site-header"><div class="wrap header-inner">
@@ -295,37 +294,6 @@ nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classLi
 
 const trackButton=document.getElementById('trackBtn');
 let customerTrackingMap=null;
-function renderCustomerShipmentMap(events){
- const section=document.createElement('section');
- const title=document.createElement('h3');title.textContent='Shipment route map';title.style.marginTop='24px';
- const note=document.createElement('p');note.className='customer-map-note';note.textContent='Locations shown are manually recorded shipment checkpoints, not live GPS positions.';
- const mapElement=document.createElement('div');mapElement.id='customerShipmentMap';
- section.append(title,note,mapElement);resultBox.appendChild(section);
- const points=(events||[]).filter(e=>e.latitude!==null&&e.longitude!==null&&Number.isFinite(Number(e.latitude))&&Number.isFinite(Number(e.longitude))&&Math.abs(Number(e.latitude))<=90&&Math.abs(Number(e.longitude))<=180);
- if(!points.length){note.textContent='No map coordinates have been recorded for this shipment yet. The movement history above shows the available updates.';mapElement.style.display='none';return;}
- const draw=()=>{
-  if(typeof L==='undefined'){note.textContent='The map could not load. Please refresh and try again.';return;}
-  if(customerTrackingMap){customerTrackingMap.remove();customerTrackingMap=null;}
-  customerTrackingMap=L.map(mapElement).setView([Number(points[0].latitude),Number(points[0].longitude)],5);
-  customerTrackingMap.attributionControl.setPrefix(false);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}).addTo(customerTrackingMap);
-  const coords=[];
-  points.forEach((point,index)=>{
-   const position=[Number(point.latitude),Number(point.longitude)];coords.push(position);
-   const marker=L.circleMarker(position,{radius:8,color:'#fff',weight:2,fillColor:index===points.length-1?'#f28c28':'#1458a6',fillOpacity:1}).addTo(customerTrackingMap);
-   const popup=document.createElement('div');const name=document.createElement('strong');name.textContent=(point.location_name||point.location||'Recorded checkpoint');
-   const date=document.createElement('p');date.textContent=point.created_at?new Date(point.created_at).toLocaleString():'Date not recorded';
-   popup.append(name,date);marker.bindPopup(popup);
-  });
-  if(coords.length>1)L.polyline(coords,{color:'#1458a6',weight:5,opacity:.92,lineCap:'round',lineJoin:'round'}).addTo(customerTrackingMap);
-  if(coords.length===1)customerTrackingMap.setView(coords[0],6);else customerTrackingMap.fitBounds(coords,{padding:[30,30]});
-  setTimeout(()=>customerTrackingMap&&customerTrackingMap.invalidateSize(),100);
- };
- if(typeof L!=='undefined'){draw();return;}
- const existing=document.querySelector('script[data-leaflet-loader]');
- if(existing){existing.addEventListener('load',draw,{once:true});return;}
- const script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.dataset.leafletLoader='1';script.onload=draw;script.onerror=()=>{note.textContent='The map could not load. Please refresh and try again.';};document.body.appendChild(script);
-}
 const trackInput=document.getElementById('trackingNumber');
 const resultBox=document.getElementById('trackResult');
 function showMessage(message){resultBox.style.display='block';resultBox.textContent=message;}
@@ -356,7 +324,7 @@ trackButton.addEventListener('click',async()=>{
   const events=Array.isArray(data.events)?data.events:[];
   if(events.length){const title=document.createElement('h3');title.textContent='Shipment movement';title.style.marginTop='24px';resultBox.appendChild(title);const list=document.createElement('div');list.className='track-events';events.forEach(event=>{const row=document.createElement('div');row.className='track-event';const name=document.createElement('strong');name.textContent=(event.status||'Shipment update').replaceAll('_',' ').replace(/\b\w/g,ch=>ch.toUpperCase());const meta=document.createElement('small');const date=event.created_at?new Date(event.created_at).toLocaleString():'Date not recorded';meta.textContent=[event.location||'Location not recorded',date].join(' · ');row.append(name,meta);if(event.notes&&event.notes.trim()){const note=document.createElement('p');note.textContent=event.notes;note.style.margin='7px 0 0';note.style.color='var(--muted)';note.style.fontSize='12px';note.style.lineHeight='1.6';row.appendChild(note);}list.appendChild(row);});resultBox.appendChild(list);}
   else{const note=document.createElement('p');note.textContent='No movement updates have been recorded yet.';note.style.color='var(--muted)';resultBox.appendChild(note);}
-  renderCustomerShipmentMap(events);
+  
   resultBox.style.display='block';
   if(customerTrackingMap)setTimeout(()=>customerTrackingMap&&customerTrackingMap.invalidateSize(),150);
  }catch(error){console.error('Shipment lookup failed:',error);showMessage('We could not retrieve shipment information right now. Please try again later.');}
