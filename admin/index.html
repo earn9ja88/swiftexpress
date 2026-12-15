@@ -64,6 +64,7 @@ th{color:var(--muted);font-size:12px}
 .note{font-size:12px;color:var(--muted);line-height:1.5}
 @media(max-width:850px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.container{padding:17px 11px}.panel,.stat{padding:14px}.two{grid-template-columns:1fr}.topbar{padding:14px}.stats{gap:9px}}
+ #shipmentMap{height:420px;width:100%;border:1px solid #dbe4ee;border-radius:14px;overflow:hidden;box-shadow:0 14px 34px rgba(16,30,54,.10);background:#eef3f8}.leaflet-container{font:12px Arial,sans-serif}.leaflet-popup-content-wrapper{border-radius:10px;box-shadow:0 8px 24px rgba(16,30,54,.16)}.leaflet-popup-content{line-height:1.55}.leaflet-control-zoom a{color:#102b4a!important;border-color:#dbe4ee!important}
 </style>
 </head>
 <body>
@@ -273,7 +274,7 @@ function renderAdminRoute(events) {
     const p = [Number(e.latitude), Number(e.longitude)]; coords.push(p);
     L.circleMarker(p, {radius:8,color:'#fff',weight:2,fillColor:i===valid.length-1?'#f58220':'#1458a6',fillOpacity:1}).bindPopup((i+1)+'. '+(e.location_name || 'Checkpoint')+'<br>'+(e.status || '')+'<br>'+new Date(e.created_at).toLocaleString()).addTo(shipmentRouteLayer);
   });
-  if (coords.length > 1) L.polyline(coords,{color:'#f58220',weight:4,opacity:.9}).addTo(shipmentRouteLayer);
+  if (coords.length > 1) L.polyline(coords,{color:'#1458a6',weight:5,opacity:.92,lineCap:'round',lineJoin:'round'}).addTo(shipmentRouteLayer);
   if (coords.length) shipmentMap.fitBounds(coords,{padding:[35,35],maxZoom:7});
 }
 
@@ -291,9 +292,10 @@ function initShipmentMap() {
   shipmentMap = L.map('shipmentMap',{attributionControl:true}).setView([9.082, 8.6753], 5);
   shipmentMap.attributionControl.setPrefix(false);
 
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap contributors'
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    subdomains: 'abcd',
+    maxZoom: 20,
+    attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
   }).addTo(shipmentMap);
 
   shipmentMap.on('click', function(event) {
