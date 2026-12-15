@@ -103,33 +103,7 @@ th{color:var(--muted);font-size:12px}
       <div class="stat"><small>In transit</small><strong id="transitCount">0</strong></div>
       <div class="stat"><small>Delivered</small><strong id="deliveredCount">0</strong></div>
     </div>
-<section class="panel" style="margin-bottom:22px">
-  <h2>SwiftExpress Shipment Location Map</h2>
-  <p class="note">Select a shipment to manage its recorded location.</p>
-  <div id="shipmentMap" style="height:420px;width:100%;border-radius:10px;z-index:1"></div>
-  <p id="mapMessage" class="message">Map is loading...</p>
-
-<div style="margin-top:15px">
-  <label>Select shipment</label>
-  <select id="mapShipmentSelect">
-    <option value="">Choose a shipment</option>
-  </select>
-
-  <label style="margin-top:12px">Checkpoint location</label>
-  <input id="mapLocationName" type="text" placeholder="Enter city, country or address">
-
-  <label style="margin-top:12px">Latitude</label>
-  <input id="mapLatitude" type="number" step="any" placeholder="Latitude">
-
-  <label style="margin-top:12px">Longitude</label>
-  <input id="mapLongitude" type="number" step="any" placeholder="Longitude">
-
-  <button type="button" id="saveMapLocationBtn" style="margin-top:15px">
-    Save shipment location
-  </button>
-  </div>
-</section>
-    <div class="grid">
+<div class="grid">
       <section class="panel">
         <h2>Register a new shipment</h2>
         <form id="shipmentForm">
@@ -259,72 +233,8 @@ let shipments = [];
     document.getElementById('loginPanel').classList.add('hidden');
     document.getElementById('dashboard').classList.remove('hidden');
 await loadShipments();
-initShipmentMap();
 }
-let shipmentMap = null;
-let shipmentMarker = null;
-let shipmentRouteLayer = null;
-function renderAdminRoute(events) {
-  if (!shipmentMap) return;
-  if (shipmentRouteLayer) shipmentMap.removeLayer(shipmentRouteLayer);
-  shipmentRouteLayer = L.layerGroup().addTo(shipmentMap);
-  const valid = (events || []).filter(e => Number.isFinite(Number(e.latitude)) && Number.isFinite(Number(e.longitude)) && e.latitude !== null && e.longitude !== null);
-  const coords = [];
-  valid.forEach((e, i) => {
-    const p = [Number(e.latitude), Number(e.longitude)]; coords.push(p);
-    L.circleMarker(p, {radius:8,color:'#fff',weight:2,fillColor:i===valid.length-1?'#f58220':'#1458a6',fillOpacity:1}).bindPopup((i+1)+'. '+(e.location_name || 'Checkpoint')+'<br>'+(e.status || '')+'<br>'+new Date(e.created_at).toLocaleString()).addTo(shipmentRouteLayer);
-  });
-  if (coords.length > 1) L.polyline(coords,{color:'#1458a6',weight:5,opacity:.92,lineCap:'round',lineJoin:'round'}).addTo(shipmentRouteLayer);
-  if (coords.length) shipmentMap.fitBounds(coords,{padding:[35,35],maxZoom:7});
-}
-
-function initShipmentMap() {
-  if (typeof L === 'undefined') {
-    message('mapMessage', 'Map library failed to load. Check your internet connection.', 'error');
-    return;
-  }
-
-  if (shipmentMap) {
-    setTimeout(() => shipmentMap.invalidateSize(), 200);
-    return;
-  }
-
-  shipmentMap = L.map('shipmentMap',{attributionControl:true}).setView([9.082, 8.6753], 5);
-  shipmentMap.attributionControl.setPrefix(false);
-
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
-  }).addTo(shipmentMap);
-
-  shipmentMap.on('click', function(event) {
-    const lat = event.latlng.lat;
-    const lng = event.latlng.lng;
-
-    document.getElementById('mapLatitude').value = lat.toFixed(6);
-    document.getElementById('mapLongitude').value = lng.toFixed(6);
-
-    if (shipmentMarker) {
-      shipmentMarker.setLatLng(event.latlng);
-    } else {
-  shipmentMarker = L.marker(event.latlng, { draggable: true }).addTo(shipmentMap);
-}
-
-shipmentMarker.on('dragend', function() {
-  const position = shipmentMarker.getLatLng();
-
-  document.getElementById('mapLatitude').value = position.lat.toFixed(6);
-  document.getElementById('mapLongitude').value = position.lng.toFixed(6);
-
-  message('mapMessage', 'Marker moved. Save to record the new location.');
-});
-
-  });
-
-  message('mapMessage', 'Map loaded. Select a location on the map.');
-}
-
-  async function loadShipments() {
+async function loadShipments() {
     message('listMessage','Loading shipments...');
     const {data,error} = await db.from('shipments')
       .select('id,tracking_number,receiver_name,status,created_at')
@@ -337,16 +247,6 @@ shipmentMarker.on('dragend', function() {
     }
 
     shipments = data || [];
-
-const mapSelect = document.getElementById('mapShipmentSelect');
-mapSelect.innerHTML = '<option value="">Choose a shipment</option>';
-
-shipments.forEach(shipment => {
-  const option = document.createElement('option');
-  option.value = shipment.id;
-  option.textContent = shipment.tracking_number + ' — ' + (shipment.receiver_name || 'Customer');
-  mapSelect.appendChild(option);
-});
 
 document.getElementById('totalCount').textContent = shipments.length;
     document.getElementById('totalCount').textContent = shipments.length;
@@ -473,25 +373,6 @@ async function updateStatus(id) {
   );
   if (!locationName || !locationName.trim()) return;
 
-  const latitudeText = prompt('Enter checkpoint latitude:');
-  if (latitudeText === null || latitudeText.trim() === '') return;
-
-  const longitudeText = prompt('Enter checkpoint longitude:');
-  if (longitudeText === null || longitudeText.trim() === '') return;
-
-  const latitude = Number(latitudeText);
-  const longitude = Number(longitudeText);
-
-  if (
-    !Number.isFinite(latitude) ||
-    !Number.isFinite(longitude) ||
-    latitude < -90 || latitude > 90 ||
-    longitude < -180 || longitude > 180
-  ) {
-    message('listMessage', 'Invalid coordinates. Please try again.', 'error');
-    return;
-  }
-
   const { error } = await db.from('shipments')
     .update({
       status: newStatus,
@@ -508,8 +389,6 @@ async function updateStatus(id) {
     shipment_id: id,
     status: newStatus,
     location_name: locationName.trim(),
-    latitude: latitude,
-    longitude: longitude,
     notes: 'Checkpoint recorded by SwiftExpress administrator.',
     created_by: currentUser.id
   });
@@ -525,7 +404,7 @@ async function updateStatus(id) {
   } else {
     message(
       'listMessage',
-      'Shipment status and map checkpoint saved successfully.',
+      'Shipment status and checkpoint saved successfully.',
       'success'
     );
   }
