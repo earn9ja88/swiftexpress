@@ -8,8 +8,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../supabase-config.js"></script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 
 :root {
@@ -64,7 +62,7 @@ th{color:var(--muted);font-size:12px}
 .note{font-size:12px;color:var(--muted);line-height:1.5}
 @media(max-width:850px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.container{padding:17px 11px}.panel,.stat{padding:14px}.two{grid-template-columns:1fr}.topbar{padding:14px}.stats{gap:9px}}
- #shipmentMap{height:420px;width:100%;border:1px solid #dbe4ee;border-radius:14px;overflow:hidden;box-shadow:0 14px 34px rgba(16,30,54,.10);background:#eef3f8}.leaflet-container{font:12px Arial,sans-serif}.leaflet-popup-content-wrapper{border-radius:10px;box-shadow:0 8px 24px rgba(16,30,54,.16)}.leaflet-popup-content{line-height:1.55}.leaflet-control-zoom a{color:#102b4a!important;border-color:#dbe4ee!important}
+ 
 </style>
 </head>
 <body>
@@ -461,124 +459,6 @@ async function updateStatus(id) {
   });
 
   // Connect dashboard controls
-  document.getElementById('mapShipmentSelect').addEventListener('change', async function() {
-  const shipmentId = this.value;
-
-  if (!shipmentId) return;
-
-  message('mapMessage', 'Loading shipment location...');
-
-  const { data, error } = await db
-    .from('shipment_events')
-    .select('location_name,latitude,longitude,created_at,status')
-    .eq('shipment_id', shipmentId)
-    .not('latitude', 'is', null)
-    .not('longitude', 'is', null)
-    .order('created_at', { ascending: true });
-
-  if (error) {
-    message('mapMessage', 'Could not load location: ' + error.message, 'error');
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    renderAdminRoute([]);
-    message('mapMessage', 'No recorded map checkpoints for this shipment yet. Select a point on the map or enter coordinates.');
-    return;
-  }
-
-  const location = data[data.length - 1];
-  const lat = Number(location.latitude);
-  const lng = Number(location.longitude);
-  document.getElementById('mapLocationName').value = location.location_name || '';
-  document.getElementById('mapLatitude').value = lat;
-  document.getElementById('mapLongitude').value = lng;
-
-  const position = [lat, lng];
-  if (shipmentMarker) shipmentMap.removeLayer(shipmentMarker);
-  shipmentMarker = L.marker(position, { draggable: true }).addTo(shipmentMap);
-  shipmentMarker.on('dragend', function() {
-    const point = shipmentMarker.getLatLng();
-    document.getElementById('mapLatitude').value = point.lat.toFixed(6);
-    document.getElementById('mapLongitude').value = point.lng.toFixed(6);
-    message('mapMessage', 'Marker moved. Save to record the new location.');
-  });
-  renderAdminRoute(data);
-  shipmentMarker.bindPopup(location.location_name || 'Latest recorded checkpoint').openPopup();
-  message('mapMessage', data.length + ' manually recorded checkpoint(s) loaded.');
-});
-
-document.getElementById('saveMapLocationBtn').addEventListener('click', async function() {
-  const shipmentId = document.getElementById('mapShipmentSelect').value;
-  const locationName = document.getElementById('mapLocationName').value.trim();
-  const latitude = Number(document.getElementById('mapLatitude').value);
-  const longitude = Number(document.getElementById('mapLongitude').value);
-
-  if (!shipmentId) {
-    message('mapMessage', 'Please select a shipment.', 'error');
-    return;
-  }
-
-  if (!locationName || document.getElementById('mapLatitude').value === '' ||
-      document.getElementById('mapLongitude').value === '') {
-    message('mapMessage', 'Enter a location and select its coordinates on the map.', 'error');
-    return;
-  }
-
-  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
-      !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
-    message('mapMessage', 'Please enter valid latitude and longitude.', 'error');
-    return;
-  }
-
-  const shipment = shipments.find(item => item.id === shipmentId);
-
-  if (!shipment) {
-    message('mapMessage', 'Shipment not found. Refresh and try again.', 'error');
-    return;
-  }
-
-  this.disabled = true;
-  message('mapMessage', 'Saving shipment location...');
-
-  try {
-    const { error } = await db.from('shipment_events').insert({
-      shipment_id: shipmentId,
-      status: shipment.status,
-      location_name: locationName,
-      latitude: latitude,
-      longitude: longitude
-    });
-
-    if (error) throw error;
-
-    message('mapMessage', 'Shipment location saved successfully.', 'success');
-    const { data: routeEvents, error: routeError } = await db
-      .from('shipment_events')
-      .select('location_name,latitude,longitude,created_at,status')
-      .eq('shipment_id', shipmentId)
-      .not('latitude', 'is', null)
-      .not('longitude', 'is', null)
-      .order('created_at', { ascending: true });
-    if (!routeError) {
-      renderAdminRoute(routeEvents || []);
-      if (shipmentMarker) shipmentMap.removeLayer(shipmentMarker);
-      shipmentMarker = L.marker([latitude, longitude], {draggable:true}).addTo(shipmentMap);
-      shipmentMarker.on('dragend', function() {
-        const p = shipmentMarker.getLatLng();
-        document.getElementById('mapLatitude').value = p.lat.toFixed(6);
-        document.getElementById('mapLongitude').value = p.lng.toFixed(6);
-        message('mapMessage', 'Marker moved. Save to record the new location.');
-      });
-      shipmentMarker.bindPopup(locationName + ' — latest manually recorded checkpoint').openPopup();
-    }
-  } catch (error) {
-    message('mapMessage', 'Could not save location: ' + error.message, 'error');
-  } finally {
-    this.disabled = false;
-  }
-});
-// Connect dashboard controls
 document.getElementById('shipmentForm').addEventListener('submit', registerShipment);
 document.getElementById('search').addEventListener('input', renderShipments);
 document.getElementById('refreshBtn').addEventListener('click', loadShipments);
